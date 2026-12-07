@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+
+dnf install -y nginx
+cat > /usr/share/nginx/html/index.html <<'HTML'
+<!doctype html>
+<html>
+  <head><title>${app_name}</title></head>
+  <body><h1>${app_name}</h1><p>Served by an instance in a private subnet.</p></body>
+</html>
+HTML
+systemctl enable --now nginx

@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900" role="img" aria-labelledby="title desc">
+  <title id="title">AWS Multi-AZ Terraform Architecture</title>
+  <desc id="desc">Internet clients enter through an internet gateway to an application load balancer across public subnets. The load balancer routes HTTP traffic to an auto scaling group of EC2 instances in private subnets across two availability zones. Each private subnet uses a NAT gateway for outbound internet access.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#15803d"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".12"/>
+    </filter>
+  </defs>
+  <rect width="1500" height="900" fill="#f8fafc"/>
+  <text x="750" y="48" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="700" fill="#0f172a">AWS Multi-AZ Web Infrastructure</text>
+  <text x="750" y="76" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="15" fill="#64748b">Default configuration: us-east-1 · 10.0.0.0/16 · 2 Availability Zones</text>
+
+  <!-- Internet and gateway -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="280" width="150" height="90" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+    <text x="115" y="320" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#0f172a">Internet</text>
+    <text x="115" y="345" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#475569">HTTP clients</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="230" y="280" width="150" height="90" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
+    <text x="305" y="320" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#164e63">Internet Gateway</text>
+    <text x="305" y="345" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#155e75">VPC entry/egress</text>
+  </g>
+
+  <rect x="420" y="112" width="1040" height="700" rx="18" fill="#ffffff" stroke="#2563eb" stroke-width="3"/>
+  <text x="440" y="142" font-family="Segoe UI,Arial,sans-serif" font-size="20" font-weight="700" fill="#1d4ed8">VPC · 10.0.0.0/16</text>
+
+  <!-- Public subnet layer -->
+  <rect x="440" y="160" width="1000" height="260" rx="14" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+  <text x="460" y="186" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#1e40af">PUBLIC ROUTING LAYER</text>
+  <text x="1420" y="186" text-anchor="end" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#475569">Public route table · 0.0.0.0/0 → IGW</text>
+
+  <!-- ALB -->
+  <g filter="url(#shadow)">
+    <rect x="480" y="220" width="230" height="150" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <text x="595" y="252" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" fill="#1e3a8a">Application Load Balancer</text>
+    <text x="595" y="278" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#1e40af">Internet-facing · TCP 80</text>
+    <text x="595" y="302" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#334155">Listener: HTTP :80</text>
+    <text x="595" y="326" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#334155">ALB SG: approved CIDRs</text>
+    <text x="595" y="350" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#334155">Spans both public subnets</text>
+  </g>
+
+  <!-- AZ A public -->
+  <rect x="770" y="210" width="300" height="180" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+  <text x="790" y="236" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#0369a1">AVAILABILITY ZONE A</text>
+  <rect x="790" y="250" width="260" height="54" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="920" y="272" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Public subnet · 10.0.0.0/20</text>
+  <text x="920" y="292" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#475569">Public IP mapping enabled</text>
+  <rect x="790" y="316" width="260" height="58" rx="8" fill="#ecfdf5" stroke="#22c55e"/>
+  <text x="920" y="339" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#166534">NAT Gateway A</text>
+  <text x="920" y="359" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#475569">Elastic IP · AZ-local egress</text>
+
+  <!-- AZ B public -->
+  <rect x="1110" y="210" width="300" height="180" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+  <text x="1130" y="236" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#0369a1">AVAILABILITY ZONE B</text>
+  <rect x="1130" y="250" width="260" height="54" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="1260" y="272" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">Public subnet · 10.0.16.0/20</text>
+  <text x="1260" y="292" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#475569">Public IP mapping enabled</text>
+  <rect x="1130" y="316" width="260" height="58" rx="8" fill="#ecfdf5" stroke="#22c55e"/>
+  <text x="1260" y="339" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#166534">NAT Gateway B</text>
+  <text x="1260" y="359" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#475569">Elastic IP · AZ-local egress</text>
+
+  <!-- Private layer -->
+  <rect x="440" y="440" width="1000" height="340" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="460" y="466" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#334155">PRIVATE APPLICATION LAYER</text>
+
+  <g filter="url(#shadow)">
+    <rect x="480" y="500" width="230" height="120" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+    <text x="595" y="532" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" fill="#5b21b6">Target Group</text>
+    <text x="595" y="556" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#475569">HTTP :80</text>
+    <text x="595" y="580" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#475569">Health check: /</text>
+    <text x="595" y="604" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#475569">200–399 healthy</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="480" y="640" width="230" height="100" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+    <text x="595" y="672" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" fill="#9a3412">Auto Scaling Group</text>
+    <text x="595" y="698" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#475569">2 min · 2 desired · 4 max</text>
+    <text x="595" y="720" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#475569">Launch template · ELB health</text>
+  </g>
+
+  <!-- AZ A private -->
+  <rect x="770" y="490" width="300" height="250" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="790" y="516" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#334155">AVAILABILITY ZONE A</text>
+  <rect x="790" y="530" width="260" height="190" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="920" y="554" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#334155">Private subnet · 10.0.32.0/20</text>
+  <rect x="830" y="572" width="180" height="128" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="920" y="603" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#9a3412">EC2 Application</text>
+  <text x="920" y="627" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#475569">Amazon Linux 2023 · Nginx</text>
+  <text x="920" y="648" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#475569">No public IP</text>
+  <text x="920" y="669" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#475569">8 GiB encrypted gp3</text>
+  <text x="920" y="690" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#475569">IMDSv2 required</text>
+
+  <!-- AZ B private -->
+  <rect x="1110" y="490" width="300" height="250" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="1130" y="516" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#334155">AVAILABILITY ZONE B</text>
+  <rect x="1130" y="530" width="260" height="190" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="1260" y="554" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#334155">Private subnet · 10.0.48.0/20</text>
+  <rect x="1170" y="572" width="180" height="128" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="1260" y="603" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#9a3412">EC2 Application</text>
+  <text x="1260" y="627" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#475569">Amazon Linux 2023 · Nginx</text>
+  <text x="1260" y="648" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#475569">No public IP</text>
+  <text x="1260" y="669" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#475569">8 GiB encrypted gp3</text>
+  <text x="1260" y="690" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#475569">IMDSv2 required</text>
+
+  <!-- Security boundary labels -->
+  <rect x="745" y="800" width="350" height="42" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="920" y="826" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" fill="#991b1b">App SG: TCP 80 only from ALB SG</text>
+  <rect x="1110" y="800" width="350" height="42" rx="8" fill="#fef3c7" stroke="#d97706"/>
+  <text x="1285" y="826" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" fill="#92400e">No SSH ingress · no public instance IP</text>
+
+  <!-- Traffic lines -->
+  <path d="M190 325 L230 325" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="210" y="312" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#334155">TCP 80</text>
+  <path d="M380 325 C410 325 445 295 480 295" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M710 295 C740 295 740 295 770 295" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M710 295 C730 295 730 560 770 560" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="740" y="428" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#334155">HTTP :80</text>
+
+  <!-- Target group to instances -->
+  <path d="M710 560 C740 560 740 630 830 630" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M710 560 C760 560 1090 630 1170 630" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- ASG to instances -->
+  <path d="M710 690 C760 690 780 690 830 690" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+  <path d="M710 690 C760 690 1120 690 1170 690" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+
+  <!-- Private egress -->
+  <path d="M920 720 C920 780 920 380 920 374" fill="none" stroke="#15803d" stroke-width="3" marker-end="url(#arrowGreen)"/>
+  <text x="935" y="430" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#166534">Private route → NAT A</text>
+  <path d="M1260 720 C1260 780 1260 380 1260 374" fill="none" stroke="#15803d" stroke-width="3" marker-end="url(#arrowGreen)"/>
+  <text x="1275" y="430" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#166534">Private route → NAT B</text>
+  <path d="M790 345 C430 345 365 345 365 345" fill="none" stroke="#15803d" stroke-width="3" marker-end="url(#arrowGreen)"/>
+  <path d="M1130 345 C900 120 450 120 305 280" fill="none" stroke="#15803d" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#arrowGreen)"/>
+  <text x="480" y="840" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#64748b">Solid lines: data plane · Dashed lines: management/group/egress relationships</text>
+</svg>
